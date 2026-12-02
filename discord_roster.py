@@ -42,16 +42,37 @@ def tokens(value):
 def fuzzy_rank(character, display):
     """Lower is stronger; None means no match."""
     a, b = tokens(character), tokens(display)
+
     if not a or not b:
         return None
+
     ja, jb = "".join(a), "".join(b)
-    shortest = min(len(ja), len(jb))
+
     if ja == jb:
         return 1
-    if shortest >= 3 and (set(a) <= set(b) or set(b) <= set(a)):
+
+    if min(len(ja), len(jb)) >= 3 and (
+        set(a) <= set(b) or set(b) <= set(a)
+    ):
         return 2
-    if shortest >= 4 and (ja in jb or jb in ja):
+
+    # Shared individual words
+    if any(len(word) >= 4 for word in set(a) & set(b)):
         return 3
+
+    # Partial full-name matching
+    if min(len(ja), len(jb)) >= 4 and (
+        ja in jb or jb in ja
+    ):
+        return 4
+
+    # Partial individual-word matching
+    if any(
+        min(len(x), len(y)) >= 4 and (x in y or y in x)
+        for x in a for y in b
+    ):
+        return 5
+
     return None
 
 
