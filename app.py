@@ -13,7 +13,7 @@ from item_rules import load_rules, save_rules
 ROOT=Path(__file__).parent
 guides=GuideCache(ROOT)
 item_catalog=ItemCatalog()
-BOT_DIR=ROOT.parent/'greed-roster-bot'/'greed-roster-bot'
+BOT_DIR=ROOT.parent/'greed-roster-bot'
 for line in (ROOT/'.env').read_text().splitlines() if (ROOT/'.env').exists() else []:
  if '=' in line and not line.startswith('#'):
   k,v=line.split('=',1); os.environ.setdefault(k.strip(),v.strip())
