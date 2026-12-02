@@ -10,6 +10,7 @@ const colors = {
     Warlock: '#9482C9',
     Shaman:  '#0070DE'
 };
+const officers = ['candi', 'beaf', 'singhorn', 'loki'];
 const demoRules={Tank:{HEAD:{preferred:[101],alternatives:[102],enchant:true},CHEST:{preferred:[105],enchant:true},MAIN_HAND:{preferred:[109]}},Healer:{HEAD:{preferred:[201],enchant:true},CHEST:{preferred:[205],enchant:true}},DPS:{HEAD:{preferred:[301],alternatives:[302],enchant:true},CHEST:{preferred:[305],enchant:true}}};
 let previousRules = null;
 let rules=JSON.parse(localStorage.getItem('greedRules')||'null')||demoRules;let live=false;let selected=null;
@@ -178,7 +179,15 @@ function render() {
     return card;
   }));
   $('rows').replaceChildren();
-  filteredMembers().forEach(m=>{let a=audit(m),n=a.filter(x=>x.state==='issue').length,reviewed=a.filter(x=>x.state!=='unknown').length;let row=el('tr','');let c=cell(row,m.name);c.style.color=colors[m.cls]||'#eee';c.append(el('small',m.cls+' • Level '+m.level));cell(row,formatGuildRank(m.guildRank));cell(row,m.discord?.rank || (m.discord ? 'Unavailable' : 'Unlinked'));cell(row,m.role);cell(row,m.items?reviewed+'/'+a.length:'Not loaded');cell(row,m.items?n:'Unknown',n?'warn':'muted');cell(row,!m.items?'Not checked':n?'Needs attention':reviewed===a.length?'Rules passed':'Incomplete review',n?'warn':'muted');let b=el('button','Inspect');b.dataset.character=m.slug;b.onclick=()=>inspect(m);cell(row,'').append(b);$('rows').append(row)})}
+  filteredMembers().forEach(m=>{let a=audit(m),n=a.filter(x=>x.state==='issue').length,reviewed=a.filter(x=>x.state!=='unknown').length;let row=el('tr','');let c=cell(row,m.name);c.style.color=colors[m.cls]||'#eee';if (officers.includes(m.name.trim().toLowerCase().split(/\s+/)[0])) {
+    const officer = document.createElement('span');
+    officer.textContent = ' (Officer)';
+    officer.style.color = '#D4AF37';
+    officer.style.fontSize = '11px';
+    officer.style.fontWeight = '500';
+    officer.style.marginLeft = '6px';
+    c.append(officer);
+}c.append(el('small',m.cls+' • Level '+m.level));cell(row,formatGuildRank(m.guildRank));cell(row,m.discord?.rank || (m.discord ? 'Unavailable' : 'Unlinked'));cell(row,m.role);cell(row,m.items?reviewed+'/'+a.length:'Not loaded');cell(row,m.items?n:'Unknown',n?'warn':'muted');cell(row,!m.items?'Not checked':n?'Needs attention':reviewed===a.length?'Rules passed':'Incomplete review',n?'warn':'muted');let b=el('button','Inspect');b.dataset.character=m.slug;b.onclick=()=>inspect(m);cell(row,'').append(b);$('rows').append(row)})}
 function slotLabel(type) {
   const aliases = {FINGER_1:'Ring 1', FINGER_2:'Ring 2', TRINKET_1:'Trinket 1', TRINKET_2:'Trinket 2'};
   if (aliases[type]) return aliases[type];
