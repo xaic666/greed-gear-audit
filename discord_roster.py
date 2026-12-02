@@ -82,7 +82,9 @@ def fuzzy_matches(members, counts, by_id, taken, links):
         name = character_name(member)
         if not name or name in links or counts[name] != 1:
             continue
-        scored = [(rank, uid) for uid, row in by_id.items()]
+        scored = [(rank, uid) for uid, row in by_id.items()
+                  for rank in [fuzzy_rank(name, row["display_name"])]
+                  if rank is not None]
         if not scored:
             continue
         best = min(rank for rank, _ in scored)
