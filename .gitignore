@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+discord_links.json
+audit_roster.json
+item_rules.json
+roster_state.json
+*.tmp
+__pycache__/
+guide_cache/
