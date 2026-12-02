@@ -10,7 +10,7 @@ const colors = {
     Warlock: '#9482C9',
     Shaman:  '#0070DE'
 };
-const officers = ['Candi', 'Beaf', 'Singorn', 'Loki'];
+const officers = ['candi', 'beaf', 'singhorn', 'singorn', 'loki'];
 function isOfficer(name) {
     const first = String(name || '').normalize('NFKC').trim().toLowerCase().split(/\s+/)[0];
     return officers.includes(first);
