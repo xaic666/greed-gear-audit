@@ -1,0 +1,40 @@
+name: Update app version
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: main-app-version
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Stamp the current main revision
+        shell: bash
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git switch -C main FETCH_HEAD
+            revision=$(git rev-list --first-parent --count --invert-grep --grep='^chore: stamp app version v0\.[0-9]\+$' da34881802a7f4612a9a8b6de25f549947da26ee..HEAD)
+            version="v0.$revision"
+            sed -Ei "s/(id=\"app-version\"[^>]*>)v[0-9.]+</\1$version</" public/index.html
+            grep -Fq ">$version</span></footer>" public/index.html
+            if git diff --quiet -- public/index.html; then exit 0; fi
+            git add public/index.html
+            git commit -m "chore: stamp app version $version"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
