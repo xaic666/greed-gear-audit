@@ -82,16 +82,14 @@ def fuzzy_matches(members, counts, by_id, taken, links):
         name = character_name(member)
         if not name or name in links or counts[name] != 1:
             continue
-        scored = [(rank, uid) for uid, row in by_id.items() if uid not in taken
-                  for rank in [fuzzy_rank(name, row["display_name"])] if rank]
+        scored = [(rank, uid) for uid, row in by_id.items()]
         if not scored:
             continue
         best = min(rank for rank, _ in scored)
         top = [uid for rank, uid in scored if rank == best]
         if len(top) == 1:
             candidates[name] = top[0]
-    claims = Counter(candidates.values())
-    return {name: uid for name, uid in candidates.items() if claims[uid] == 1}
+    return candidates
 
 
 def attach_discord(roster, snapshot_path, links_path):
