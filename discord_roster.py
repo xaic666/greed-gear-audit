@@ -1,4 +1,6 @@
 import json
+import re
+import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 from threading import Lock
@@ -31,6 +33,46 @@ def character_name(member):
     return " ".join(filter(None, (character.get("name"), character.get("surname")))).strip().casefold()
 
 
+def tokens(value):
+    text = unicodedata.normalize("NFKD", value or "")
+    text = "".join(c for c in text if not unicodedata.combining(c)).casefold()
+    return re.findall(r"[a-z0-9]+", text)
+
+
+def fuzzy_rank(character, display):
+    """Lower is stronger; None means no match."""
+    a, b = tokens(character), tokens(display)
+    if not a or not b:
+        return None
+    ja, jb = "".join(a), "".join(b)
+    shortest = min(len(ja), len(jb))
+    if ja == jb:
+        return 1
+    if shortest >= 3 and (set(a) <= set(b) or set(b) <= set(a)):
+        return 2
+    if shortest >= 4 and (ja in jb or jb in ja):
+        return 3
+    return None
+
+
+def fuzzy_matches(members, counts, by_id, taken, links):
+    candidates = {}
+    for member in members:
+        name = character_name(member)
+        if not name or name in links or counts[name] != 1:
+            continue
+        scored = [(rank, uid) for uid, row in by_id.items() if uid not in taken
+                  for rank in [fuzzy_rank(name, row["display_name"])] if rank]
+        if not scored:
+            continue
+        best = min(rank for rank, _ in scored)
+        top = [uid for rank, uid in scored if rank == best]
+        if len(top) == 1:
+            candidates[name] = top[0]
+    claims = Counter(candidates.values())
+    return {name: uid for name, uid in candidates.items() if claims[uid] == 1}
+
+
 def attach_discord(roster, snapshot_path, links_path):
     """Join a fresh snapshot without mutating the cached Blizzard response."""
     try:
@@ -48,21 +90,32 @@ def attach_discord(roster, snapshot_path, links_path):
         return {**roster, "discordStatus": "Could not read the Discord roster or character links."}
 
     counts = Counter(character_name(member) for member in roster["members"])
-    members = []
-    matched = 0
+    chosen = {}
     for member in roster["members"]:
         name = character_name(member)
-        row = None
         if name in links:
-            row = by_id.get(links[name])
+            if links[name] in by_id:
+                chosen[name] = (links[name], "manual")
         elif name and counts[name] == 1 and len(by_name[name]) == 1:
-            row = by_name[name][0]
+            chosen[name] = (by_name[name][0]["id"], "exact")
+    taken = {uid for uid, _ in chosen.values()}
+    fuzzy = fuzzy_matches(roster["members"], counts, by_id, taken, links)
+
+    members = []
+    matched = approximate = 0
+    for member in roster["members"]:
+        name = character_name(member)
+        uid, how = chosen.get(name) or ((fuzzy[name], "approximate") if name in fuzzy else (None, None))
+        row = by_id.get(uid)
         result = dict(member)
         result["discordLink"] = links.get(name, "auto")
         if row:
             result["discord"] = {"name": row["display_name"], "rank": row.get("rank"), "role": row.get("role")}
+            result["discordMatch"] = how
             matched += 1
+            approximate += how == "approximate"
         members.append(result)
     choices = [{"id": uid, "name": row["display_name"]} for uid, row in by_id.items()]
+    note = f" ({approximate} by approximate name)" if approximate else ""
     return {**roster, "members": members, "discordChoices": choices,
-            "discordStatus": f"Discord matched {matched} of {len(members)} guild characters. Snapshot: {updated}."}
+            "discordStatus": f"Discord matched {matched} of {len(members)} guild characters{note}. Snapshot: {updated}."}
