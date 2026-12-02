@@ -10,7 +10,11 @@ const colors = {
     Warlock: '#9482C9',
     Shaman:  '#0070DE'
 };
-const officers = ['candi', 'beaf', 'singhorn', 'loki'];
+const officers = ['candi', 'beaf', 'singhorn', 'singorn', 'loki'];
+function isOfficer(name) {
+    const first = String(name || '').normalize('NFKC').trim().toLowerCase().split(/\s+/)[0];
+    return officers.includes(first);
+}
 const demoRules={Tank:{HEAD:{preferred:[101],alternatives:[102],enchant:true},CHEST:{preferred:[105],enchant:true},MAIN_HAND:{preferred:[109]}},Healer:{HEAD:{preferred:[201],enchant:true},CHEST:{preferred:[205],enchant:true}},DPS:{HEAD:{preferred:[301],alternatives:[302],enchant:true},CHEST:{preferred:[305],enchant:true}}};
 let previousRules = null;
 let rules=JSON.parse(localStorage.getItem('greedRules')||'null')||demoRules;let live=false;let selected=null;
@@ -179,10 +183,12 @@ function render() {
     return card;
   }));
   $('rows').replaceChildren();
-  filteredMembers().forEach(m=>{let a=audit(m),n=a.filter(x=>x.state==='issue').length,reviewed=a.filter(x=>x.state!=='unknown').length;let row=el('tr','');let c=cell(row,m.name);c.style.color=colors[m.cls]||'#eee';if (officers.includes(m.name.trim().toLowerCase().split(/\s+/)[0])) {
+  filteredMembers().forEach(m=>{let a=audit(m),n=a.filter(x=>x.state==='issue').length,reviewed=a.filter(x=>x.state!=='unknown').length;let row=el('tr','');let c=cell(row,m.name);c.style.color=colors[m.cls]||'#eee';if (isOfficer(m.name)) {
     const officer = document.createElement('span');
     officer.textContent = ' (Officer)';
-    officer.style.color = '#D4AF37';
+    officer.style.setProperty('color', '#D4AF37', 'important');
+    officer.style.setProperty('display', 'inline', 'important');
+    officer.style.whiteSpace = 'nowrap';
     officer.style.fontSize = '11px';
     officer.style.fontWeight = '500';
     officer.style.marginLeft = '6px';
