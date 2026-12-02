@@ -84,6 +84,16 @@ function audit(m) {
   const visible = new Set([...slots, ...Object.keys(targets), ...m.items.map(item => item.slot).filter(Boolean)]);
   return Array.from(visible, slot => {
     const item = m.items.find(i => i.slot === slot);
+    // Automatically pass cosmetic equipment slots
+if (['SHIRT', 'TABARD'].includes(slot)) {
+    return {
+        slot,
+        item,
+        target: null,
+        state: 'pass',
+        findings: ['Cosmetic slot - automatically passed']
+    };
+}
     const rule = policy[slot];
     const target = targets[slot];
     const match = matchingChoice(item, target);
