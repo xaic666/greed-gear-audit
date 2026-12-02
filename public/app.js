@@ -1,5 +1,15 @@
 const $=id=>document.getElementById(id); const slots=['HEAD','NECK','SHOULDER','BACK','CHEST','WRIST','HANDS','WAIST','LEGS','FEET','FINGER_1','FINGER_2','TRINKET_1','TRINKET_2','MAIN_HAND'];
-const colors={Druid:'#ff9a45',Paladin:'#f0a3c6',Priest:'#eeeeee',Warrior:'#c79c6e',Mage:'#70cbea',Rogue:'#f7df76'};
+const colors = {
+    Druid:   '#ff9a45',
+    Paladin: '#f0a3c6',
+    Priest:  '#eeeeee',
+    Warrior: '#c79c6e',
+    Mage:    '#70cbea',
+    Rogue:   '#f7df76',
+    Hunter:  '#ABD473',
+    Warlock: '#9482C9',
+    Shaman:  '#0070DE'
+};
 const demoRules={Tank:{HEAD:{preferred:[101],alternatives:[102],enchant:true},CHEST:{preferred:[105],enchant:true},MAIN_HAND:{preferred:[109]}},Healer:{HEAD:{preferred:[201],enchant:true},CHEST:{preferred:[205],enchant:true}},DPS:{HEAD:{preferred:[301],alternatives:[302],enchant:true},CHEST:{preferred:[305],enchant:true}}};
 let previousRules = null;
 let rules=JSON.parse(localStorage.getItem('greedRules')||'null')||demoRules;let live=false;let selected=null;
